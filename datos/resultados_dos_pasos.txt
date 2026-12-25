@@ -1,0 +1,9 @@
+Decaimiento: real 0.680, inflación 1.380 (por año)
+RMSE ajuste UF (pb): 1a 2.9, 2a 7.1, 3a 3.0, 4a 3.9, 5a 3.3, 7a 4.8, 10a 4.5
+AR(1) propios: L_R 0.900, S_R 0.950, C_R 0.762, L_pi 0.909, S_pi 0.692, C_pi 0.769
+Máx |autovalor| de Phi: 0.962
+Varianza 10a a un paso 496 pb²: real 0.75, inflación 0.25
+  2008-2019: 433 pb², real 0.71, inflación 0.29
+  2020-2026: 584 pb², real 0.80, inflación 0.20
+Móvil 36m: participación inflación min 0.05 (2021-12), máx 0.56 (2014-03), mediana 0.20
+Móvil 36m: varianza min 125 pb² (2018-10), máx 903 pb² (2024-08); corr(participación, varianza) -0.12

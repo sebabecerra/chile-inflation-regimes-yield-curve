@@ -1,0 +1,92 @@
+CÓDIGO DEL PROYECTO — Regímenes en la curva de rendimiento chilena
+====================================================================
+
+Correr en orden, desde esta carpeta (codigo/). Todo lee y escribe en ../datos
+y ../paper/figures, así que funciona en cualquier computador con la carpeta
+de Dropbox.
+
+  01_descarga_bcch.ipynb        Descarga series del BCCh (API REST, token en .env)
+                                -> datos/bcch_series.csv
+  01b_descarga_fred.py          VIX y Fed funds desde FRED (sin token; requiere
+                                fred.stlouisfed.org habilitado en la red)
+                                -> datos/fred_VIXCLS.csv, fred_FEDFUNDS.csv
+  02_curvas_cero.py            Tasas SPC (par) -> curvas cero cupón mensuales
+                                -> datos/zero_curves_monthly.csv
+  03_nelson_siegel_dos_pasos.py Nelson–Siegel por bloque + VAR(1) + composición
+                                del riesgo a 10 años + ventanas de 36 meses
+                                -> datos/ns_factors_monthly.csv, rolling_36m.csv,
+                                   resultados_dos_pasos.txt
+  04_kalman_conjunto.py         Modelo conjunto nominal–UF con filtro de Kalman
+                                  python 04_kalman_conjunto.py --modelo libre
+                                  python 04_kalman_conjunto.py --modelo ancla3
+                                (agregar --estimar para reestimar, ~15-20 min;
+                                 sin eso usa los parámetros guardados)
+                                -> datos/kalman_<modelo>_*.{npy,csv,txt}
+  05_figuras.py                 Figuras 1 a 4 -> paper/figures/ (la 4 requiere 06)
+  06_regimenes.py               Hito 2: candidatas rezagadas, búsqueda de umbral
+                                (BIC, escala por bloque, 'sin split' admitido) y
+                                escalera de covarianzas en el split elegido
+                                  python 06_regimenes.py              (rápido)
+                                  python 06_regimenes.py --conjunta   (~1 h, Kalman completo)
+                                -> datos/candidatos.csv, busqueda_umbral.csv,
+                                   regimenes_escalera.csv, regimenes_shares.csv,
+                                   regimenes_seleccion.json, kalman_regimen_<spec>_params.npy
+  07_simulacion.py              Inferencia con la búsqueda incluida (999 réplicas por
+                                nulo), intervalos simultáneos para Δs, equivalencia
+                                (ε = 5 pp), potencia (Δs = 5, 10, 20 pp) y robustez
+                                del umbral (±2 pasos). ~2 min con 4 núcleos.
+                                -> datos/inferencia_regimenes.json, potencia.csv,
+                                   seleccion_simulada.csv, simulacion_replicas.csv,
+                                   robustez_umbral.csv
+
+  08_bootstrap_conjunto.py      Bootstrap paramétrico con la verosimilitud del Kalman
+                                (split fijo; 499 réplicas por escenario, ~1-2 h):
+                                test bloque vs escala e intervalos simultáneos de Δs
+                                -> datos/bootstrap_conjunto.json, bootstrap_conjunto_replicas.csv
+  09_robustez.py                Sin 2008-09, dejando fuera cada candidato, mínimos de
+                                15% y 25%, búsqueda con escala por factor
+                                -> datos/robustez_regimenes.csv
+  11_garch.py                   Hito 3: GARCH escalar y por bloque (y covarianza constante y
+                                regímenes con el mismo estimador), en muestra completa;
+                                --validar 100 agrega la validación por simulación (~1,5 h)
+                                -> datos/garch_resultados.csv, garch_h.csv, garch_params_*.npy,
+                                   garch_validacion.csv
+  12_pronosticos.py             Pronósticos de densidad recursivos a un mes, 2016-01 a 2026-11:
+                                ancla3 reestimado cada enero, covarianzas y umbral cada mes;
+                                6 modelos (~2,5 h con 4 núcleos)
+                                -> datos/pronosticos_densidad.csv, pronosticos_resumen.csv,
+                                   pronosticos_umbral.csv, pron_ancla3_<año>.npy
+  13_robustez_datos.py          Hito 4: reestima todo con datos de fin de mes, tasas par y sin
+                                los meses de retiros de pensiones (jul-2020 a jun-2021) (~30 min)
+                                -> datos/robustez_datos.csv
+  14_extras.py                  Descomposición secundaria (EI, ER, IC, RC), IPC con 2 meses de
+                                rezago, Φ corregido por sesgo (Kilian) e interceptos libres
+                                (anidan el ajuste AFNS) (~7 min)
+                                -> datos/descomposicion_secundaria.csv, robustez_modelo.csv,
+                                   paper/figures/fig6_secondary.png
+  10_tablas.py                Tablas LaTeX del Hito 2 -> paper/tables/
+                                (table_ladder, table_shares, table_power, table_robust)
+
+  comun.py                      Rutas, muestra (2008-01 a 2026-11), plazos,
+                                cargas Nelson–Siegel, candidatas. No se corre solo.
+  modelo.py                     Modelo de espacio de estados anclado en 3% con
+                                regímenes de covarianza, simulación y búsqueda
+                                rápida de umbral. Lo usan 06 y 07.
+
+Requisitos: Python 3 con numpy, pandas, scipy, matplotlib, requests.
+
+Notas
+  * El .env con el token NO debe compartirse: borrarlo de la carpeta
+    compartida después de descargar, o usar uno local.
+  * Convención SPC (en 02): base 365, cierre del día (ficha BCCh); intereses
+    semestrales y capital al vencimiento (Varela, 2007, EEE N.° 56).
+  * El IPC del Kalman es la serie histórica (IPC12_HIST), completa desde 2008.
+    La serie empalmada 2023 (IPC_VAR12) parte en 2011 y difiere hasta 0,7 pp
+    en algunos meses.
+  * La búsqueda de umbral y la simulación fijan la medición y la dinámica en el
+    modelo ancla3 y estiman las covarianzas sobre las innovaciones de los factores
+    suavizados (formas cerradas, milisegundos por ajuste). La escalera final en el
+    split elegido sí reestima todo el modelo (06 --conjunta).
+  * Candidatas: IPC, TPM, IMACEC, cobre, VIX y Fed funds. Term premium EE.UU. y
+    volumen SPC no incluidos (sin datos). El BTP 10 años tiene solo 98 meses: el spread SPC–BTP no se usa.
+  * _viejo/ contiene archivos reemplazados; se puede borrar.

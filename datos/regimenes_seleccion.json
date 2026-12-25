@@ -1,0 +1,11 @@
+{
+ "split_seleccionado": true,
+ "candidato_usado": "ipc12",
+ "umbral": 4.7,
+ "meses_regimen1": 50,
+ "meses_total": 226,
+ "bic_sin_split": 296.1720568057714,
+ "bic_mejor_split": 120.11734948472633,
+ "lr_sup": 192.31631231886195,
+ "primer_mes_r1": "2008-02"
+}

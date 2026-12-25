@@ -1,0 +1,7 @@
+Modelo libre: log-verosimilitud 2697.4, 93 parámetros, 227 meses (2008-01 a 2026-11)
+RMSE (pb tasas; pp IPC y TPM): UF 1a 20.9, UF 2a 5.1, UF 3a 3.0, UF 4a 2.6, UF 5a 1.0, UF 10a 9.9, Nom 0.25a 0.0, Nom 0.5a 4.9, Nom 1a 9.6, Nom 2a 9.8, Nom 3a 4.1, Nom 4a 0.0, Nom 5a 2.3, Nom 10a 8.9, IPC 12m 1.19, TPM 0.13
+Máx |autovalor| de Phi 0.970; AR(1) propios 0.860, 0.927, 0.878, 0.946, 0.766, 0.916
+Inflación de largo plazo implícita: 4.30%
+Varianza 10a a un paso 486 pb²: real 0.72, inflación 0.28
+Validación EEE 11m: corr 0.72, media modelo 4.23, media EEE 3.36, sesgo +0.87 pp, RMSE 1.36 pp
+Validación EEE 23m: corr -0.44, media modelo 4.33, media EEE 3.07, sesgo +1.26 pp, RMSE 1.37 pp

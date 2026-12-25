@@ -1,0 +1,22 @@
+# Credenciales: nunca subir
+.env
+*.env
+
+# Archivos internos / reemplazados
+_viejo/
+nota/
+plan/
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+
+# Paper: solo la fuente actual
+paper/*.pdf
+paper/main_v*.tex
+paper/references_v*.bib
+paper/final_v1/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
