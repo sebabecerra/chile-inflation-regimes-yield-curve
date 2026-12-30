@@ -9,7 +9,7 @@ El split queda fijo en el elegido por 06 (la búsqueda ya se validó en 07).
   nulo_escala : DGP = escala común ajustada  -> p-valor del test bloque vs escala
   alternativa : DGP = escala por bloque ajustada -> intervalos simultáneos para Δs
 
-Uso: python 08_bootstrap_conjunto.py [--reps 199] [--semilla 4041]
+Uso: python 08_bootstrap_conjunto.py [--reps 499] [--semilla 4041]
 Salidas: datos/bootstrap_conjunto_replicas.csv, datos/bootstrap_conjunto.json
 """
 import argparse
@@ -73,7 +73,7 @@ def replica(arg):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reps", type=int, default=199)
+    ap.add_argument("--reps", type=int, default=499)
     ap.add_argument("--semilla", type=int, default=4041)
     args = ap.parse_args()
 

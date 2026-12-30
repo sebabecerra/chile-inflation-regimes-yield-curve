@@ -1,0 +1,53 @@
+parte,cifra,valor
+A,correlación 2 años,0.9998033748426359
+A,diferencia absoluta media 2 años (pb),1.6201308659018954
+A,correlación 5 años,0.999744603653112
+A,diferencia absoluta media 5 años (pb),0.9475930025850273
+A,correlación 10 años,0.9996763867528137
+A,diferencia absoluta media 10 años (pb),0.8936800761629847
+B,cambio absoluto medio 0.25 años (pb),0.041272471468921865
+B,cambio absoluto máximo 0.25 años (pb),0.21647956545542968
+B,cambio absoluto medio 0.5 años (pb),0.07755312402082035
+B,cambio absoluto máximo 0.5 años (pb),0.4048242157969284
+B,cambio absoluto medio 1.0 años (pb),0.5306035879216772
+B,cambio absoluto máximo 1.0 años (pb),2.3432548254712193
+B,cambio absoluto medio 2.0 años (pb),0.0128097328393776
+B,cambio absoluto máximo 2.0 años (pb),0.08994183967994118
+B,cambio absoluto medio 3.0 años (pb),0.008683363598382513
+B,cambio absoluto máximo 3.0 años (pb),0.05072322507899685
+B,cambio absoluto medio 4.0 años (pb),0.006654484392773533
+B,cambio absoluto máximo 4.0 años (pb),0.034267909142382535
+B,cambio absoluto medio 5.0 años (pb),0.005451096759525676
+B,cambio absoluto máximo 5.0 años (pb),0.026747080290956404
+B,cambio absoluto medio 10.0 años (pb),0.00300628598423523
+B,cambio absoluto máximo 10.0 años (pb),0.016859995807116945
+B,base 360: umbral,4.7
+B,base 360: meses en régimen alto,50.0
+B,base 360: razón de varianzas 10 años,3.4903750900690342
+B,base 360: cambio de participación 10 años (pp),-2.0280068103051163
+B,base 365: umbral,4.7
+B,base 365: meses en régimen alto,50.0
+B,base 365: razón de varianzas 10 años,3.4981544545332603
+B,base 365: cambio de participación 10 años (pp),-2.0462018349166
+C,"nominal 10 años, media (pb)",0.5328397614109078
+C,"nominal 10 años, mínimo (pb)",-37.925485410211834
+C,"nominal 10 años, máximo (pb)",22.81387968031643
+C,"UF 10 años, media (pb)",0.9870828721419475
+C,"UF 10 años, mínimo (pb)",-7.186756092948121
+C,"UF 10 años, máximo (pb)",7.855596241168072
+D,"GARCH escalar, media fuera del régimen",0.49229966761243565
+D,"GARCH escalar, media dentro del régimen",1.28319439022249
+D,"GARCH por bloques, correlación",0.8512369729978861
+D,"GARCH por bloques, máximo real",2.586928400737309
+D,"GARCH por bloques, máximo inflación",4.191880054128188
+D,"escala por factor, varianza del nivel real",5.484234230550334
+D,"escala por factor, varianza del nivel de inflación",3.459453870808392
+E,TPM de largo plazo del modelo,2.9729387886573404
+E,TPM promedio de la muestra,4.1983185330732935
+E,"EOF, inflación meses 13 a 24, promedio 2022",4.360416666666667
+E,"modelo, inflación a 24 meses, promedio 2022",2.9869435162822113
+E,"EEE a 23 meses, máximo 2022",4.0
+E,"EEE a 23 meses, correlación con el modelo",0.22038912885169135
+E,brecha de tasa real a 24 meses (modelo menos EOF),-0.8867987724206452
+E,RC(10) medio,1.7054369012768416
+E,RC(10) medio si la brecha se mantuviera,0.8186381288561964

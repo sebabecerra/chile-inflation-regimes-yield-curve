@@ -2,11 +2,11 @@ CÓDIGO DEL PROYECTO — Regímenes en la curva de rendimiento chilena
 ====================================================================
 
 Correr en orden, desde esta carpeta (codigo/). Todo lee y escribe en ../datos
-y ../paper/figures, así que funciona en cualquier computador con la carpeta
-de Dropbox.
+y ../paper/figures, así que funciona en cualquier computador.
 
   01_descarga_bcch.ipynb        Descarga series del BCCh (API REST, token en .env)
-                                -> datos/bcch_series.csv
+                                -> datos/bcch_series.csv, eof.csv,
+                                   spc_uf_20y.csv, compensacion_bcch.csv
   01b_descarga_fred.py          VIX y Fed funds desde FRED (sin token; requiere
                                 fred.stlouisfed.org habilitado en la red)
                                 -> datos/fred_VIXCLS.csv, fred_FEDFUNDS.csv
@@ -64,20 +64,62 @@ de Dropbox.
                                 (anidan el ajuste AFNS) (~7 min)
                                 -> datos/descomposicion_secundaria.csv, robustez_modelo.csv,
                                    paper/figures/fig6_secondary.png
-  10_tablas.py                Tablas LaTeX del Hito 2 -> paper/tables/
-                                (table_ladder, table_shares, table_power, table_robust)
+  10_tablas.py                  Todas las tablas LaTeX -> paper/tables/ (usa las salidas
+                                guardadas; se corre al final, igual que 05)
 
+  15_garch_regimen.py          GARCH escalar combinado con el régimen inflacionario:
+                                Σ_t = h_t D_t Ω D_t (escala, bloque y transición logística)
+                                -> datos/garch_regimen_resultados.csv (~2 min)
+  16_episodios.py              Episodios (sin 2021-23, sin 2008-09, entre episodios) y umbrales
+                                fijos de 3% y 4% -> datos/episodios_umbrales.csv (segundos)
+  17_bootstrap_specs.py        Bootstrap de Kalman para escala por factor y covarianza libre
+                                -> datos/bootstrap_specs.json (~3 h)
+  18_sensibilidad.py           λ ±20%, valores iniciales, media por régimen, hessiano
+                                -> datos/sensibilidad.csv, sensibilidad_identificacion.json (~1 h)
+  19_datos.py                  Curvas con fechas comunes y diccionario de datos
+                                -> datos/curvas_fechas_comunes.csv, diccionario_datos.csv
+  20_bootstrap_garch_regimen.py  p-valores por bootstrap bajo un GARCH sin régimen para el paso 15
+                                -> datos/bootstrap_garch_regimen.json (~2,5 h)
+  21_bootstrap_factor.py       p-valor por bootstrap de escala por factor contra escala común
+                                (requiere 17) -> datos/bootstrap_factor.json (horas)
+  22_comparaciones.py          Comparaciones directas entre modelos de pronóstico y
+                                condicionamiento de las cargas (segundos)
+                                -> datos/pronosticos_comparaciones.csv, condicionamiento_cargas.csv
+  23_validacion_eof.py         Expectativas del modelo contra la encuesta EOF (segundos)
+                                -> datos/validacion_eof.csv, validacion_eof_series.csv,
+                                   paper/figures/figA_eof.png
+  24_verificaciones.py         Compensación inflacionaria contra la publicada por el BCCh, base 360
+                                contra 365 días y cifras sueltas del texto (segundos)
+                                -> datos/verificaciones.csv
+
+  33_busqueda_garch.py         Búsqueda del régimen dentro del GARCH y bootstrap que repite toda la
+                                búsqueda (999 réplicas, ~10 min por caso; --caso, ver el script)
+                                -> datos/busqueda_garch_<caso>.csv y .json
+  34_bloque_garch.py           Escala por bloque contra escala común dentro del GARCH, simulando
+                                bajo GARCH con régimen común -> datos/bloque_garch_*.json
+                                (reemplaza en el paper la prueba de composición del paso 20)
+  35_reestimacion_completa.py  Igual que 33, reestimando todo el modelo en cada muestra (100)
+                                -> datos/parciales/35.csv (copia: datos/reestimacion_completa.csv)
+  36_control_optimo.py         Control del optimizador desde puntos de partida al azar
+  37_tablas_garch.py           Tablas de 33 y 34 (correr después de 10)
+
+  hibrido.py, hibrido_lote.c    Verosimilitud rápida del GARCH con régimen. Requiere numba y un
+                                compilador de C (cc). Lo usan 33 a 36.
+  rapido.py, rapido_var.py      Filtro y estimación rápidos del modelo base. Los usa 35.
   comun.py                      Rutas, muestra (2008-01 a 2026-11), plazos,
                                 cargas Nelson–Siegel, candidatas. No se corre solo.
+  reanudar.py                   Guarda avances en datos/parciales y retoma tras un corte.
+                                Lo usan 12, 17, 18 y 21.
   modelo.py                     Modelo de espacio de estados anclado en 3% con
                                 regímenes de covarianza, simulación y búsqueda
                                 rápida de umbral. Lo usan 06 y 07.
 
-Requisitos: Python 3 con numpy, pandas, scipy, matplotlib, requests.
+Requisitos: Python 3.10 con las versiones de ../requirements.txt.
 
 Notas
-  * El .env con el token NO debe compartirse: borrarlo de la carpeta
-    compartida después de descargar, o usar uno local.
+  * El token va en codigo/.env, un archivo local de cada persona que no se comparte ni se sube.
+  * datos/fred_VIXCLS.csv tiene derechos de Cboe y no está cubierto por la licencia de este
+    repositorio; la serie se baja con 01b. La piden los pasos desde 06, salvo 05, 10, 22, 23 y 37.
   * Convención SPC (en 02): base 365, cierre del día (ficha BCCh); intereses
     semestrales y capital al vencimiento (Varela, 2007, EEE N.° 56).
   * El IPC del Kalman es la serie histórica (IPC12_HIST), completa desde 2008.
@@ -89,4 +131,3 @@ Notas
     split elegido sí reestima todo el modelo (06 --conjunta).
   * Candidatas: IPC, TPM, IMACEC, cobre, VIX y Fed funds. Term premium EE.UU. y
     volumen SPC no incluidos (sin datos). El BTP 10 años tiene solo 98 meses: el spread SPC–BTP no se usa.
-  * _viejo/ contiene archivos reemplazados; se puede borrar.

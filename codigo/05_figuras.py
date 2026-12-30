@@ -87,7 +87,7 @@ archivo_sel = DATOS / "regimenes_seleccion.json"
 if archivo_sel.exists():
     from comun import candidatos  # noqa: E402
     sel = json.loads(archivo_sel.read_text())
-    z = candidatos()[sel["candidato_usado"]].reindex(idx)
+    z = candidatos(externos=sel["candidato_usado"] in ("vix", "fed_funds"))[sel["candidato_usado"]].reindex(idx)
     S = z > sel["umbral"]
     sh = pd.read_csv(DATOS / "regimenes_shares.csv")
     met = "conjunta" if ((sh.metodo == "conjunta") & (sh.spec == "bloque")).any() else "innovaciones"

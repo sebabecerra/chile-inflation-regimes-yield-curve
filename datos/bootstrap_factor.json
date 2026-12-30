@@ -1,0 +1,18 @@
+{
+ "replicas": 499,
+ "ll_escala": 2794.2270069886295,
+ "ll_factor": 2800.1519709518143,
+ "lr_factor": 11.849927926369674,
+ "convergio_escala_obs": true,
+ "convergio_factor_obs": true,
+ "p_factor_lr": 0.038,
+ "p_solo_convergidas": 0.038,
+ "n_convergidas": 499,
+ "excedencias": 18,
+ "crit95_lr": 11.192533237279893,
+ "crit90_lr": 9.988556881586737,
+ "media_lr": 5.0451874438789845,
+ "min_lr": 0.15187513490127458,
+ "frac_convergio_escala": 1.0,
+ "frac_convergio_factor": 1.0
+}

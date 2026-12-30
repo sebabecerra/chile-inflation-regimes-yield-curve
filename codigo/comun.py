@@ -57,8 +57,8 @@ def candidatos(guardar=False, externos=True):
     """Variables candidatas para el umbral, rezagadas un mes (z_{t-1} para el mes t).
 
     IPC 12m (serie histórica), TPM, crecimiento anual del IMACEC (log, %),
-    variación anual del precio del cobre (log, %) y, si están descargados con
-    01b_descarga_fred.py, VIX (promedio mensual) y tasa Fed funds.
+    variación anual del precio del cobre (log, %) y, con externos=True, VIX (promedio
+    mensual) y tasa Fed funds, que se descargan con 01b_descarga_fred.py.
     """
     m = leer_bcch().resample("ME").mean()
     z = pd.DataFrame({
@@ -69,7 +69,9 @@ def candidatos(guardar=False, externos=True):
     })
     for nombre, serie in [("vix", "VIXCLS"), ("fed_funds", "FEDFUNDS")]:   # de 01b_descarga_fred.py
         archivo = DATOS / f"fred_{serie}.csv"
-        if externos and archivo.exists():
+        if externos and not archivo.exists():
+            raise FileNotFoundError(f"falta datos/{archivo.name}: correr antes 01b_descarga_fred.py")
+        if externos:
             f = pd.read_csv(archivo)
             f = pd.Series(pd.to_numeric(f.iloc[:, 1], errors="coerce").values,
                           index=pd.to_datetime(f.iloc[:, 0]))

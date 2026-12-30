@@ -1,14 +1,19 @@
 """Paso 7: inferencia con la búsqueda de umbral incluida, potencia y robustez.
 
-Cada réplica simula curvas (16 series) del modelo ajustado con candidatos
-remuestreados en bloques de 12 meses, suaviza los factores con el modelo base y
-repite la búsqueda completa de candidato y umbral (modelo.buscar_umbral).
+Cada réplica simula curvas (16 series) del modelo ajustado, suaviza los factores
+con el modelo base y repite la búsqueda completa de candidato y umbral
+(modelo.buscar_umbral). Los candidatos IPC y TPM son los simulados (rezagados un
+mes), de modo que el régimen que genera los datos, S_t = 1{IPC_{t−1} > umbral}, y
+el IPC con que se busca son la misma serie; los demás candidatos (IMACEC, cobre,
+VIX, Fed funds) se remuestrean en bloques de 12 meses.
 
 Procesos generadores (DGP):
   nulo_sin_split : covarianza constante                         -> p-valor del split
   nulo_escala    : escala común en el split elegido (conjunta)  -> p-valor de composición
   alternativa    : escala por bloque en el split elegido (conj.) -> intervalos de Δs
-  potencia_XX    : escala + reasignación de Δs = XX pp a 10 años -> potencia
+  potencia_XX    : escala + reasignación de Δs = XX pp a 10 años -> potencia (XX = ±5, ±10, ±20;
+                   positivo hacia inflación, negativo hacia la tasa real)
+  nulo_garch     : GARCH escalar del paso 11, sin régimen          -> tamaño bajo volatilidad persistente
 
 Requiere: 06_regimenes.py --conjunta (parámetros de escala y bloque).
 Uso: python 07_simulacion.py [--reps 999] [--reps_potencia 499] [--semilla 2027]
@@ -57,6 +62,42 @@ def remuestrear(rng):
     return Zc.iloc[filas].reset_index(drop=True)
 
 
+I_IPC, I_TPM = 14, 15                         # columnas del IPC y la TPM en las 16 series
+TH_GS = np.load(DATOS / "garch_params_garch_s.npy")
+
+
+def simular_endogeno(rng, O0, O1, regla, garch=None):
+    """Simula factores y series con el régimen determinado por el IPC simulado del mes
+    anterior (S_t = 1{IPC_{t−1} > umbral}), o con un GARCH escalar sin régimen."""
+    T_ = md.T_OBS
+    L0, L1 = np.linalg.cholesky(O0), np.linalg.cholesky(O1)
+    P = np.linalg.solve(np.eye(md.K ** 2) - np.kron(Phi, Phi), O0.ravel()).reshape(md.K, md.K)
+    X = np.empty((T_, md.K)); Y = np.empty((T_, len(c))); S = np.zeros(T_, int)
+    X[0] = mu + np.linalg.cholesky(P) @ rng.standard_normal(md.K)
+    Y[0] = c + Zm @ X[0] + rng.standard_normal(len(c)) * np.sqrt(H)
+    if garch is not None:
+        Og = md.chol_a_cov(garch[:md.NCOV0]); Lg = np.linalg.cholesky(Og); Ogi = np.linalg.inv(Og)
+        (a, b), = md.garch_ab(garch[md.NCOV0:], "garch_s"); h = 1.0
+    for t in range(1, T_):
+        if garch is not None:
+            eta = np.sqrt(h) * (Lg @ rng.standard_normal(md.K))
+            h = (1 - a - b) + a * (eta @ Ogi @ eta) / md.K + b * h
+        else:
+            if regla is not None and regla[0] == "ipc12":
+                S[t] = int(Y[t - 1, I_IPC] > regla[1])
+            eta = (L1 if S[t] else L0) @ rng.standard_normal(md.K)
+        X[t] = mu + Phi @ (X[t - 1] - mu) + eta
+        Y[t] = c + Zm @ X[t] + rng.standard_normal(len(c)) * np.sqrt(H)
+    return Y, S
+
+
+def candidatos_simulados(rng, Y):
+    Zb = remuestrear(rng)
+    Zb["ipc12"] = Y[:-1, I_IPC]
+    Zb["tpm"] = Y[:-1, I_TPM]
+    return Zb
+
+
 def estadisticos(E, Zb):
     """Búsqueda + estadísticos en el split elegido (o el mejor, si gana 'sin split')."""
     r = md.buscar_umbral(E, Zb, spec="bloque")
@@ -75,12 +116,11 @@ def estadisticos(E, Zb):
 def replica(arg):
     dgp, semilla, O0, O1, regla = arg
     rng = np.random.default_rng(semilla)
-    Zb = remuestrear(rng)
-    S_inn = (Zb[regla[0]].values > regla[1]).astype(int) if regla else np.zeros(len(Zb), int)
-    _, Y = md.simular(rng, mu, Phi, O0, O1, H, Zm, c, np.r_[0, S_inn])
+    Y, S = simular_endogeno(rng, O0, O1, regla, garch=TH_GS if dgp == "nulo_garch" else None)
+    Zb = candidatos_simulados(rng, Y)
     _, (_, xsm) = md.kalman(mu, Phi, Om_base, Om_base, H, Zm, c, Y, suavizar=True)
     out = estadisticos(md.innovaciones(xsm, mu, Phi), Zb)
-    out.update(dgp=dgp, semilla=semilla)
+    out.update(dgp=dgp, semilla=semilla, meses_r1_dgp=int(S.sum()))
     return out
 
 
@@ -107,12 +147,13 @@ if __name__ == "__main__":
     regla = (CAND, UMB)
     dgps = {"nulo_sin_split": (Om_base, Om_base, None, args.reps),
             "nulo_escala": (O0_e, O1_e, regla, args.reps),
-            "alternativa": (O0_b, O1_b, regla, args.reps)}
+            "alternativa": (O0_b, O1_b, regla, args.reps),
+            "nulo_garch": (Om_base, Om_base, None, args.reps)}
     s0 = md.composicion(O1_e, 10)[2]                     # participación inflación (igual en R0 y R1)
-    for pp in (5, 10, 20):                               # reasignación hacia inflación en R1
+    for pp in (5, 10, 20, -5, -10, -20):                 # + hacia inflación, − hacia la tasa real
         f = lambda lg: md.composicion(md.omega1(O1_e, "bloque", [0.0, lg]), 10)[2] - (s0 + pp / 100)
-        lg = brentq(f, 0, 3)
-        dgps[f"potencia_{pp}"] = (O0_e, md.omega1(O1_e, "bloque", [0.0, lg]), regla, args.reps_potencia)
+        lg = brentq(f, 0, 3) if pp > 0 else brentq(f, -3, 0)
+        dgps[f"potencia_{pp:+d}"] = (O0_e, md.omega1(O1_e, "bloque", [0.0, lg]), regla, args.reps_potencia)
 
     tareas, k = [], 0
     for nombre, (O0, O1, rg, R) in dgps.items():
@@ -128,6 +169,8 @@ if __name__ == "__main__":
     # 1. ¿hay régimen? (nulo sin split)
     n0 = sim[sim.dgp == "nulo_sin_split"]
     p_split = (1 + (n0.lr_sup >= obs["lr_sup"]).sum()) / (1 + len(n0))
+    ng = sim[sim.dgp == "nulo_garch"]
+    p_split_garch = (1 + (ng.lr_sup >= obs["lr_sup"]).sum()) / (1 + len(ng))
     # 2. ¿cambia la composición? (nulo escala, búsqueda incluida)
     ne = sim[sim.dgp == "nulo_escala"]
     crit_comp = np.quantile(ne.lr_comp, 0.95)
@@ -147,7 +190,8 @@ if __name__ == "__main__":
                  "composición estable" if equivalente else "inconcluso")
 
     inf = {"observado": {k: v for k, v in obs.items()},
-           "p_split_ajustado": p_split, "p_composicion_lr": p_comp, "p_ds10": p_ds10,
+           "p_split_ajustado": p_split, "p_split_bajo_garch": p_split_garch,
+           "p_composicion_lr": p_comp, "p_ds10": p_ds10,
            "crit95_lr_comp": crit_comp, "q_simultaneo": q,
            "ic_simultaneo_ds": {str(t): ic[t] for t in PLAZOS},
            "ds_verdadero_dgp_alternativa": {str(t): verd[t] for t in PLAZOS},
@@ -165,6 +209,7 @@ if __name__ == "__main__":
                         "frac_candidato_elegido": (g.candidato == CAND).mean(),
                         "frac_umbral_pm2": g.apply(cerca, axis=1).mean(),
                         "rechazo_composicion_5pct": ((g.lr_comp > crit_comp) & g.split).mean(),
+                        "rechazo_split_5pct_sin_split": (g.lr_sup > np.quantile(n0.lr_sup, 0.95)).mean(),
                         "ds10_mediana": g.ds10.median()})
     pot = pd.DataFrame(resumen)
     pot.to_csv(DATOS / "potencia.csv", index=False)

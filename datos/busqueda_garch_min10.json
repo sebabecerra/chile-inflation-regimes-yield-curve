@@ -1,0 +1,66 @@
+{
+ "caso": "min10",
+ "replicas": 999,
+ "elegida": "ipc12",
+ "corte": 4.4,
+ "fraccion": 0.3053097345132743,
+ "lr_sup": 29.897442638549137,
+ "multiplicador": 2.5354117652829133,
+ "corte_previa": null,
+ "p": 0.001,
+ "critico95": 12.759288468743188,
+ "critico99": 14.851170213764197,
+ "frecuencia_seleccion_H0": {
+  "tpm": 0.2492,
+  "ipc12": 0.1872,
+  "imacec_aa": 0.1572,
+  "cobre_aa": 0.1461,
+  "vix": 0.1411,
+  "fed_funds": 0.1191
+ },
+ "por_variable": {
+  "ipc12": {
+   "corte": 4.4,
+   "lr": 29.897442638549137,
+   "multiplicador": 2.5354117652829133,
+   "p_busqueda_completa": 0.001,
+   "p_solo_esa_variable": 0.001
+  },
+  "vix": {
+   "corte": 16.276190476190475,
+   "lr": 20.836812449077115,
+   "multiplicador": 1.8540730642556924,
+   "p_busqueda_completa": 0.002,
+   "p_solo_esa_variable": 0.001
+  },
+  "tpm": {
+   "corte": 5.25,
+   "lr": 18.37191826858998,
+   "multiplicador": 3.0453358966656783,
+   "p_busqueda_completa": 0.003,
+   "p_solo_esa_variable": 0.002
+  },
+  "fed_funds": {
+   "corte": 3.73875,
+   "lr": 14.0258201793024,
+   "multiplicador": 0.30704279202937956,
+   "p_busqueda_completa": 0.023,
+   "p_solo_esa_variable": 0.004
+  },
+  "cobre_aa": {
+   "corte": 32.433593288634164,
+   "lr": 7.920162049226292,
+   "multiplicador": 1.604906791252288,
+   "p_busqueda_completa": 0.387,
+   "p_solo_esa_variable": 0.072
+  },
+  "imacec_aa": {
+   "corte": 0.26924658902727217,
+   "lr": 7.590943267140915,
+   "multiplicador": 0.6660728084562801,
+   "p_busqueda_completa": 0.435,
+   "p_solo_esa_variable": 0.1
+  }
+ },
+ "minutos": 11.7
+}

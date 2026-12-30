@@ -1,0 +1,10 @@
+{
+ "replicas": 199,
+ "lr_escala_obs": 18.828997123499903,
+ "lr_bloque_obs": 0.4424608610897849,
+ "p_escala": 0.005,
+ "p_bloque": 0.52,
+ "crit95_escala": 4.8687852083387035,
+ "crit95_bloque": 4.678561920858827,
+ "minutos": 492
+}

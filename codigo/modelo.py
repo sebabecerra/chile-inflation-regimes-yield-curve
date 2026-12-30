@@ -258,10 +258,14 @@ def garch_ab(th, tipo):
 
 
 def kalman_var(mu, Phi, Om, H, Z, c, Y, modo="const", theta=None, S=None, Om1=None,
-               lam=0.97, pronostico=None, devolver_h=False):
+               lam=0.97, pronostico=None, devolver_h=False, dvec=None):
     """Filtro de Kalman con covarianza de los shocks constante, por régimen, GARCH o EWMA.
 
-    modo: "const", "regimen" (usa S y Om1), "garch_s", "garch_b", "ewma".
+    modo: "const", "regimen" (usa S y Om1), "garch_s", "garch_b", "ewma", "garch_reg".
+    "garch_reg": GARCH escalar sobre una covarianza que cambia con el régimen,
+      Σ_t = h_t D_t Ω D_t, con D_t = diag(dvec[t]) (dvec: T x 6, raíz de los multiplicadores);
+      h_t se alimenta de las innovaciones estandarizadas por D_t Ω D_t, así h_t es la parte
+      persistente común y D_t lo que agrega el régimen. Para pronóstico, pronostico = dvec del mes T.
     pronostico: si no es None, devuelve también la densidad predictiva de Y[T] dado Y[:T]
       (media y covarianza de las 16 series); para "regimen" pronostico = S del mes T.
     """
@@ -277,6 +281,9 @@ def kalman_var(mu, Phi, Om, H, Z, c, Y, modo="const", theta=None, S=None, Om1=No
         ab = garch_ab(theta, modo)
         h = np.ones(len(ab))
         Oinv = [np.linalg.inv(Om)] if modo == "garch_s" else [np.linalg.inv(Om[np.ix_(b, b)]) for b in BLOQUES]
+    elif modo == "garch_reg":
+        ab = garch_ab(theta, "garch_s")
+        h = np.ones(1)
     Sig_next = Om.copy()
     hs = []
     ll = 0.0
@@ -286,6 +293,9 @@ def kalman_var(mu, Phi, Om, H, Z, c, Y, modo="const", theta=None, S=None, Om1=No
                 Sig = Om
             elif modo == "regimen":
                 Sig = Om1 if S[t] else Om
+            elif modo == "garch_reg":
+                Omt = dvec[t][:, None] * Om * dvec[t][None, :]
+                Sig = h[0] * Omt
             else:
                 Sig = Sig_next
             x = mu + Phi @ (x - mu)
@@ -306,6 +316,16 @@ def kalman_var(mu, Phi, Om, H, Z, c, Y, modo="const", theta=None, S=None, Om1=No
         Fv = np.linalg.solve(F, v)
         x = x + P @ Zt.T @ Fv
         P = P - P @ Zt.T @ FinvZP
+        if modo == "garch_reg":
+            if t > 0:
+                SZ = Sig @ Zt.T
+                eta = SZ @ Fv
+                V = Sig - SZ @ np.linalg.solve(F, SZ.T)
+                Oi = np.linalg.inv(Omt)
+                q = (eta @ Oi @ eta + np.trace(Oi @ V)) / K
+                (aj, bj), = ab
+                h = np.array([(1 - aj - bj) + aj * q + bj * h[0]])
+            hs.append(h.copy())
         if modo in NGARCH or modo == "ewma":
             if t > 0:
                 SZ = Sig @ Zt.T
@@ -333,6 +353,9 @@ def kalman_var(mu, Phi, Om, H, Z, c, Y, modo="const", theta=None, S=None, Om1=No
         Sig = Om
     elif modo == "regimen":
         Sig = Om1 if pronostico else Om
+    elif modo == "garch_reg":
+        dT = np.asarray(pronostico, float)
+        Sig = h[0] * dT[:, None] * Om * dT[None, :]
     else:
         Sig = Sig_next
     xp = mu + Phi @ (x - mu)

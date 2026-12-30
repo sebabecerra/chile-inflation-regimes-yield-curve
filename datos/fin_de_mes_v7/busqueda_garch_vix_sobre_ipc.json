@@ -1,0 +1,26 @@
+{
+ "caso": "vix_sobre_ipc",
+ "replicas": 999,
+ "elegida": "vix",
+ "corte": 17.42327380952381,
+ "fraccion": 0.5265486725663717,
+ "lr_sup": 26.43072819951874,
+ "multiplicador": 1.9644685162381235,
+ "corte_previa": 3.5,
+ "p": 0.001,
+ "critico95": 7.692481441961903,
+ "critico99": 10.175703184413912,
+ "frecuencia_seleccion_H0": {
+  "vix": 1.0
+ },
+ "por_variable": {
+  "vix": {
+   "corte": 17.42327380952381,
+   "lr": 26.43072819951874,
+   "multiplicador": 1.9644685162381235,
+   "p_busqueda_completa": 0.001,
+   "p_solo_esa_variable": 0.001
+  }
+ },
+ "minutos": 3.9
+}

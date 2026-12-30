@@ -1,0 +1,25 @@
+serie,codigo_bde,descripcion,unidad,frecuencia,primera_obs,ultima_obs,obs_en_muestra,meses_faltantes_en_muestra
+TPM,F022.TPM.TIN.D001.NO.Z.D,Tasa de política monetaria,% anual,diaria,2004-01-02,2026-12-28,4714.0,
+SPC_3M,F022.SPC.TPR.D090.NO.Z.D,Swap promedio cámara nominal 90 días,"% anual, base 365",diaria,2005-07-26,2026-12-22,4706.0,
+SPC_6M,F022.SPC.TPR.D180.NO.Z.D,Swap promedio cámara nominal 180 días,"% anual, base 365",diaria,2008-01-02,2026-12-24,4713.0,
+SPC_1Y,F022.SPC.TPR.D360.NO.Z.D,Swap promedio cámara nominal 360 días,"% anual, base 365",diaria,2008-01-02,2026-12-24,4713.0,
+SPC_2Y,F022.SPC.TIN.AN02.NO.Z.D,Swap promedio cámara nominal 2 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_3Y,F022.SPC.TIN.AN03.NO.Z.D,Swap promedio cámara nominal 3 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_4Y,F022.SPC.TIN.AN04.NO.Z.D,Swap promedio cámara nominal 4 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_5Y,F022.SPC.TIN.AN05.NO.Z.D,Swap promedio cámara nominal 5 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_10Y,F022.SPC.TIN.AN10.NO.Z.D,Swap promedio cámara nominal 10 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_UF_1Y,F022.SPC.TIN.AN01.UF.Z.D,Swap promedio cámara UF 1 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_UF_2Y,F022.SPC.TIN.AN02.UF.Z.D,Swap promedio cámara UF 2 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4726.0,
+SPC_UF_3Y,F022.SPC.TIN.AN03.UF.Z.D,Swap promedio cámara UF 3 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_UF_4Y,F022.SPC.TIN.AN04.UF.Z.D,Swap promedio cámara UF 4 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4728.0,
+SPC_UF_5Y,F022.SPC.TIN.AN05.UF.Z.D,Swap promedio cámara UF 5 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+SPC_UF_10Y,F022.SPC.TIN.AN10.UF.Z.D,Swap promedio cámara UF 10 años,"% anual, base 365",diaria,2005-01-11,2026-12-24,4727.0,
+BTP_10Y,F022.BTP.TIN.AN10.NO.Z.D,Bono Tesorería en pesos 10 años (no usado),% anual,diaria,2007-03-28,2025-12-17,110.0,
+IPC_VAR12,F074.IPC.V12.Z.EP23.C.M,"IPC, variación 12 meses, empalme 2023 (no usado)",%,mensual,2011-01-01,2026-11-01,191.0,36.0
+IPC12_HIST,F074.IPC.IND.Z.EP09.C.M,"IPC, variación 12 meses, serie histórica",%,mensual,2000-01-01,2026-11-01,227.0,0.0
+IMACEC,F032.IMC.IND.Z.Z.EP18.Z.Z.0.M,"Imacec, índice",índice,mensual,2004-01-01,2026-10-01,226.0,1.0
+COBRE,F019.PPB.PRE.40.M,Precio del cobre,US$/lb,mensual,2004-01-01,2026-11-01,227.0,0.0
+EEE_11M,F089.IPC.V12.14.M,"EEE, inflación esperada a 11 meses",%,mensual,2001-01-01,2026-11-01,227.0,0.0
+EEE_23M,F089.IPC.V12.15.M,"EEE, inflación esperada a 23 meses",%,mensual,2001-01-01,2026-11-01,227.0,0.0
+VIXCLS,FRED:VIXCLS,"VIX (CBOE, vía FRED), promedio mensual",índice,diaria,1990-01-02,2026-12-23,,
+FEDFUNDS,FRED:FEDFUNDS,Tasa efectiva de fondos federales (FRED),%,mensual,1954-07-01,2026-11-01,,

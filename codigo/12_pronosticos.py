@@ -1,11 +1,15 @@
 """Paso 12 (Hito 3): pronósticos de densidad recursivos a un mes, enero 2016 – noviembre 2026.
 
-Ventana expansiva desde 2008-01. Cada enero se reestima el modelo ancla3 completo
-con datos hasta diciembre anterior (medición y dinámica). Cada mes, con datos hasta
-el mes de origen, se reestiman las covarianzas de cada modelo y se repite la búsqueda
-de candidato y umbral (6 candidatos, misma regla que 06).
+Ventana expansiva desde 2008-01. Cada enero, solo con datos hasta diciembre anterior:
+  * se recalibran los decaimientos Nelson–Siegel λ_R y λ_π por grilla (como en 03);
+  * se construyen valores iniciales en dos pasos con esa misma ventana;
+  * se reestima el modelo ancla3 completo (medición y dinámica).
+Cada mes, con datos hasta el mes de origen, se reestiman las covarianzas de cada
+modelo y se repite la búsqueda de candidato y umbral (6 candidatos, misma regla que
+06). Ningún valor inicial ni parámetro usa información posterior al origen.
 
-Modelos: const, ewma (λ = 0,97), garch_s, garch_b, regimen_escala, regimen_bloque.
+Modelos: const, ewma (λ = 0,97), garch_s, garch_b, regimen_escala, regimen_bloque,
+garch_regimen (GARCH escalar × escala del régimen elegido en tiempo real; paso 15).
 Métricas por mes: log score de las 16 series, log score conjunto de las tasas a 10 años
 (nominal y UF), y para cada una: error, desviación estándar predicha, cobertura del
 intervalo de 90% y QLIKE con el error al cuadrado como proxy de la varianza realizada
@@ -29,26 +33,62 @@ from scipy.optimize import minimize
 from scipy.stats import multivariate_normal, norm
 
 import modelo as md
-from comun import DATOS, candidatos
+from comun import DATOS, PLAZOS_UF, cargas_ns, candidatos, leer_ceros, panel_mensual
+from reanudar import huella, mapa
 
 Y = md.Y_OBS
 IDX = md.IDX
 P_FULL = md.parametros_ancla3()
 ZC = candidatos().reindex(IDX)                      # ya rezagadas: ZC[t] se conoce al final de t-1
 I_UF10, I_N10 = 5, 13                               # posiciones de las tasas a 10 años en Y
-MODELOS = ["const", "ewma", "garch_s", "garch_b", "regimen_escala", "regimen_bloque"]
+MODELOS = ["const", "ewma", "garch_s", "garch_b", "regimen_escala", "regimen_bloque", "garch_regimen"]
 Z90 = norm.ppf(0.95)
+ZN_, ZU_ = leer_ceros()
+MM_ = panel_mensual().reindex(IDX)
+GRILLA = np.round(np.arange(0.10, 3.001, 0.02), 2)
 
 
 def th_garch_ini(modo):
-    archivo = DATOS / f"garch_params_{modo}.npy"
-    if archivo.exists():
-        return np.load(archivo)[md.NCOV0:]
-    return np.array([np.log(0.9 / 0.099), np.log(0.1 / 0.9)] * (md.NGARCH[modo] // 2))
+    """Valores iniciales genéricos (α + β ≈ 0,9), sin usar estimaciones de muestra completa."""
+    return np.array([np.log(0.9 / 0.099), np.log(0.1 / 0.9)] * (md.NGARCH.get(modo, 2) // 2))
+
+
+def poner_cargas(lr, lp):
+    md.ZY = np.vstack([np.hstack([cargas_ns(md.TU, lr), np.zeros((len(md.TU), 3))]),
+                       np.hstack([cargas_ns(md.TN, lr), cargas_ns(md.TN, lp)])])
 
 
 # ---------------------------------------------------------------- estimación anual del ancla3
+def lambdas_y_inicio(fin):
+    """λ por grilla y valores iniciales en dos pasos, con datos hasta fin (incluido)."""
+    tau = np.array(PLAZOS_UF, float)
+    zU = ZU_.iloc[:fin + 1].values
+    BE = (ZN_[PLAZOS_UF] - ZU_).iloc[:fin + 1].values
+
+    def sse(Yv, lam):
+        X = cargas_ns(tau, lam)
+        B = np.linalg.lstsq(X, Yv.T, rcond=None)[0]
+        return ((Yv.T - X @ B) ** 2).sum()
+    lr = GRILLA[np.argmin([sse(zU, l) for l in GRILLA])]
+    lp = GRILLA[np.argmin([sse(BE, l) for l in GRILLA])]
+    XR, XP = cargas_ns(tau, lr), cargas_ns(tau, lp)
+    F0 = np.hstack([np.linalg.lstsq(XR, zU.T, rcond=None)[0].T, np.linalg.lstsq(XP, BE.T, rcond=None)[0].T])
+    cpi = MM_["IPC12_HIST"].values[:fin + 1]; tpm = MM_["TPM"].values[:fin + 1]
+    A = np.column_stack([np.ones(len(F0)), F0])
+    ga = np.linalg.lstsq(A, cpi, rcond=None)[0]
+    gi = np.linalg.lstsq(A, tpm, rcond=None)[0]
+    mu = F0.mean(0); Xc = F0 - mu
+    Phi = np.linalg.lstsq(Xc[:-1], Xc[1:], rcond=None)[0].T
+    C = np.linalg.cholesky(np.cov((Xc[1:] - Xc[:-1] @ Phi.T).T))
+    C[np.diag_indices(md.K)] = np.log(np.diag(C))
+    h = np.r_[np.full(14, np.log(0.05 ** 2)), np.log(np.var(cpi - A @ ga)), np.log(np.var(tpm - A @ gi))]
+    p = np.r_[mu, Phi.ravel(), C[md.TRIL], h, ga, gi]
+    return lr, lp, np.delete(p, md.IGA0)
+
+
 def ajustar_ancla3(fin):
+    lr, lp, p0 = lambdas_y_inicio(fin)
+    poner_cargas(lr, lp)
     Yt = Y[:fin + 1]
 
     def f(p):
@@ -57,25 +97,27 @@ def ajustar_ancla3(fin):
             return -md.kalman(mu, Phi, Om, Om, H, Z, c, Yt)
         except np.linalg.LinAlgError:
             return 1e10
-    r = minimize(f, P_FULL, method="L-BFGS-B", options={"maxiter": 3000, "maxfun": 400000})
-    return r.x
+    r = minimize(f, p0, method="L-BFGS-B", options={"maxiter": 3000, "maxfun": 400000})
+    return np.r_[lr, lp, r.x], -r.fun, bool(r.success)
 
 
 def tarea_anual(anio):
-    archivo = DATOS / f"pron_ancla3_{anio}.npy"
+    archivo = DATOS / f"pron_ancla3_rt_{anio}.npy"
     if archivo.exists():
-        return anio
+        return anio, None, None
     fin = int(np.where(IDX == pd.Timestamp(f"{anio - 1}-12-31"))[0][0])
-    np.save(archivo, ajustar_ancla3(fin))
-    return anio
+    x, ll, ok = ajustar_ancla3(fin)
+    np.save(archivo, x)
+    return anio, ll, ok
 
 
 # ---------------------------------------------------------------- tarea mensual
 def tarea_mensual(T):
     """Origen T (índice); pronostica Y[T+1]."""
     f = IDX[T + 1]
-    p = np.load(DATOS / f"pron_ancla3_{f.year}.npy")
-    mu, Phi, Om_a, H, Z, c = md.desempacar(p)
+    x = np.load(DATOS / f"pron_ancla3_rt_{f.year}.npy")
+    poner_cargas(x[0], x[1])
+    mu, Phi, Om_a, H, Z, c = md.desempacar(x[2:])
     Yt = Y[:T + 1]
 
     def negll(th, modo, S=None):
@@ -85,6 +127,9 @@ def tarea_mensual(T):
                 return -md.kalman_var(mu, Phi, O, H, Z, c, Yt)
             if modo in ("escala", "bloque"):
                 return -md.kalman_var(mu, Phi, O, H, Z, c, Yt, "regimen", S=S, Om1=md.omega1(O, modo, rest))
+            if modo == "garch_reg":
+                dv = np.repeat(np.exp(rest[2] * S / 2)[:, None], md.K, axis=1)
+                return -md.kalman_var(mu, Phi, O, H, Z, c, Yt, "garch_reg", theta=rest[:2], dvec=dv)
             return -md.kalman_var(mu, Phi, O, H, Z, c, Yt, modo, theta=rest)
         except np.linalg.LinAlgError:
             return 1e10
@@ -101,6 +146,8 @@ def tarea_mensual(T):
         th = fit(modo, np.r_[th_c, th_garch_ini(modo)])
         pred[modo] = md.kalman_var(mu, Phi, md.chol_a_cov(th[:md.NCOV0]), H, Z, c, Yt, modo,
                                    theta=th[md.NCOV0:], pronostico=0)
+        if modo == "garch_s":
+            th_gs = th
     # régimen: búsqueda en tiempo real (estimador rápido) y ajuste de Kalman en el split
     _, (_, xsm) = md.kalman(mu, Phi, Oc, Oc, H, Z, c, Yt, suavizar=True)
     E = md.innovaciones(xsm, mu, Phi)
@@ -117,9 +164,16 @@ def tarea_mensual(T):
             O0 = md.chol_a_cov(th[:md.NCOV0])
             pred[f"regimen_{modo}"] = md.kalman_var(mu, Phi, O0, H, Z, c, Yt, "regimen", S=S,
                                                     Om1=md.omega1(O0, modo, th[md.NCOV0:]), pronostico=s_next)
+        th = fit("garch_reg", np.r_[th_gs, np.log(2.0)], S.astype(float))
+        dv = np.repeat(np.exp(th[-1] * S / 2)[:, None], md.K, axis=1)
+        pred["garch_regimen"] = md.kalman_var(mu, Phi, md.chol_a_cov(th[:md.NCOV0]), H, Z, c, Yt, "garch_reg",
+                                              theta=th[md.NCOV0:md.NCOV0 + 2], dvec=dv,
+                                              pronostico=np.full(md.K, np.exp(th[-1] * s_next / 2)))
+        info["garch_regimen_mult"] = float(np.exp(th[-1]))
     else:
         info["regimen_pronostico"] = None
         pred["regimen_escala"] = pred["regimen_bloque"] = pred["const"]
+        pred["garch_regimen"] = pred["garch_s"]
 
     y = Y[T + 1]
     filas = []
@@ -155,11 +209,18 @@ if __name__ == "__main__":
 
     t0 = time.time()
     with Pool(os.cpu_count()) as pool:
-        pool.map(tarea_anual, anios, chunksize=1)
+        anual = pool.map(tarea_anual, anios, chunksize=1)
     print(f"Ancla3 anual ({len(anios)} años): {(time.time() - t0) / 60:.0f} min")
+    filas_l = []
+    for anio, ll, ok in anual:
+        x = np.load(DATOS / f"pron_ancla3_rt_{anio}.npy")
+        filas_l.append({"anio": anio, "lam_R": x[0], "lam_pi": x[1], "loglik": ll, "convergio": ok})
+    pd.DataFrame(filas_l).to_csv(DATOS / "pronosticos_lambdas.csv", index=False)
+    print(pd.DataFrame(filas_l).to_string(index=False))
     t0 = time.time()
-    with Pool(os.cpu_count()) as pool:
-        out = pool.map(tarea_mensual, origenes, chunksize=1)
+    anclas = [np.load(DATOS / f"pron_ancla3_rt_{a}.npy") for a in anios]
+    h = huella(Y, ZC.values, *anclas)
+    out = mapa(tarea_mensual, origenes, origenes, DATOS / "parciales" / f"12_meses_{h}.pkl")
     print(f"Pronósticos ({len(origenes)} meses): {(time.time() - t0) / 60:.0f} min")
 
     dens = pd.DataFrame([f for filas, _ in out for f in filas])

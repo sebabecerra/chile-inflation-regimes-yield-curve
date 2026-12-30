@@ -5,9 +5,9 @@ Salida  : datos/zero_curves_monthly.csv  (porcentaje, composición continua)
 
 Convención: la ficha del BCCh dice tasas base 365, cierre del día.
   * plazos <= 18 meses: un solo pago, interés simple (aquí base 360, 90d = 0,25 años;
-    con base 365 las tasas cero cambian <= 0,4 pb hasta 6m, 0,2 pb promedio a 1 año
-    (máx 2,3 pb), < 0,1 pb desde 2 años y 0 en UF: verificado 25-12-2026, sin efecto)
-  * frecuencia de pago (POR CONFIRMAR):
+    con base 365 las tasas cero cambian <= 0,4 pb hasta 6m, 0,5 pb en promedio absoluto
+    a 1 año (máx 2,3 pb), < 0,1 pb desde 2 años y 0 en UF: ver 24_verificaciones.py)
+  * frecuencia de pago: intereses cada seis meses y principal al vencimiento (Varela, 2007)
   * plazos  > 18 meses: pata fija semestral
   * tasas par entre plazos cotizados: interpolación lineal
   * UF a 6 meses no se cotiza: se usa la tasa a 1 año (interés simple)

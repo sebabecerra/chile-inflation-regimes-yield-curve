@@ -1,5 +1,8 @@
-numpy
-pandas
-scipy
-matplotlib
-requests
+# Versiones con las que se obtuvieron los resultados del paper (Python 3.10.12)
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+matplotlib==3.10.9
+requests==2.34.2
+# Pasos 33 a 37: se corrieron con Python 3.13.5, numpy 2.5.3, scipy 1.18.1, pandas 3.0.5 y numba 0.68.1
+numba>=0.61

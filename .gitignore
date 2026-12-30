@@ -8,6 +8,7 @@ nota/
 plan/
 .DS_Store
 __pycache__/
+*.so
 .ipynb_checkpoints/
 
 # Paper: solo la fuente actual
@@ -20,3 +21,18 @@ paper/*.log
 paper/*.bbl
 paper/*.blg
 paper/*.out
+
+# PDFs de referencias (derechos de autor): no subir
+referencias/
+/*.pdf
+
+# Bibliografía comprimida (derechos de autor): no subir
+*.zip
+
+# Avances y registros de corridas
+datos/parciales/
+datos/logs/
+
+# Versiones de trabajo del paper y carta
+paper/v*/
+paper/Carta_*
