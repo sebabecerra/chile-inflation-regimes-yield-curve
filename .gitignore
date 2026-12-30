@@ -29,6 +29,10 @@ referencias/
 # Bibliografía comprimida (derechos de autor): no subir
 *.zip
 
+# VIX (derechos de Cboe) y archivo que lo contiene: se generan con 01b y 06
+datos/fred_VIXCLS.csv
+datos/candidatos.csv
+
 # Avances y registros de corridas
 datos/parciales/
 datos/logs/

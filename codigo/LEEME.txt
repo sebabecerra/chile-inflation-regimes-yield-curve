@@ -118,8 +118,8 @@ Requisitos: Python 3.10 con las versiones de ../requirements.txt.
 
 Notas
   * El token va en codigo/.env, un archivo local de cada persona que no se comparte ni se sube.
-  * datos/fred_VIXCLS.csv tiene derechos de Cboe y no está cubierto por la licencia de este
-    repositorio; la serie se baja con 01b. La piden los pasos desde 06, salvo 05, 10, 22, 23 y 37.
+  * datos/fred_VIXCLS.csv no se incluye (derechos de Cboe): se baja con 01b. Tampoco se incluye
+    datos/candidatos.csv, que trae el VIX mensual y lo escribe 06. El VIX lo piden los pasos desde 06, salvo 05, 10, 22, 23 y 37.
   * Convención SPC (en 02): base 365, cierre del día (ficha BCCh); intereses
     semestrales y capital al vencimiento (Varela, 2007, EEE N.° 56).
   * El IPC del Kalman es la serie histórica (IPC12_HIST), completa desde 2008.

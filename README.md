@@ -13,7 +13,7 @@ The paper estimates a joint nominal–UF dynamic Nelson–Siegel model of the Ch
 ## Data
 
 - **Central Bank of Chile.** Daily Swap Promedio Cámara rates, the policy rate, CPI, IMACEC, copper prices and the EEE and EOF surveys and the Bank's published inflation compensation. Source and owner: Banco Central de Chile, Base de Datos Estadísticos (BDE). The downloaded series are in `datos/bcch_series.csv`, `datos/eof.csv`, `datos/spc_uf_20y.csv` and `datos/compensacion_bcch.csv`; codes are in `datos/diccionario_datos.csv` and `codigo/01_descarga_bcch.ipynb`. The zero-coupon curves and all estimates are our own calculations.
-- **FRED.** The effective federal funds rate is included. The VIX (series VIXCLS) is copyright Cboe and is not covered by the license of this repository; `python 01b_descarga_fred.py` downloads the current series, with no key needed.
+- **FRED.** The effective federal funds rate is included. The VIX (series VIXCLS, copyright Cboe) is not included: `python 01b_descarga_fred.py` downloads it, with no key needed. Run it before any step from 06 on, except 05, 10, 22, 23 and 37. Step 06 then writes `datos/candidatos.csv`, which contains the monthly VIX and is not included either.
 
 Sample: January 2008 to November 2026, monthly averages of daily closing quotes.
 
